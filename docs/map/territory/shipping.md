@@ -13,10 +13,12 @@ From the source:
 - `CHANGELOG.md` is the release record; each version lists user-visible changes by platform.
 - `macos/flutter_alone.podspec` — `version` and `homepage` mirror `pubspec.yaml` by hand; `source_files = 'Classes/**/*'`, platform `osx 10.11`; the privacy manifest's resource bundle is commented out.
 - Windows sources must stay ASCII-only: consumer MSVC builds on non-UTF-8 code pages (CP949) fail with C4819 promoted by `/WX` (CHANGELOG 4.0.3).
+- Publishing is a tag push. `.github/workflows/publish.yml` runs dart-lang's reusable publish workflow (`dart-lang/setup-dart/.github/workflows/publish.yml@v1`) on a `v<version>` tag, in the `pub.dev` GitHub environment, whose required reviewer is the maintainer; pub.dev's admin page holds the matching tag pattern `v{{version}}` and requires that environment. pub.dev accepts an Actions publish only from a tag push (dart.dev, *Automated publishing*, read 2026-12-10). Before a release, run `pub-ready`; its hand-over is the tag push alone, since nobody runs `pub publish` by hand. The environment is the guard: any session with push access, Claude's included, can push a tag (maintainer, 2026-12-10).
 
 ## Code
 - `pubspec.yaml`, `.pubignore`, `CHANGELOG.md`, `LICENSE`, `README.md`, `GUIDE.md`
 - `macos/flutter_alone.podspec`, `macos/Resources/PrivacyInfo.xcprivacy`
+- `.github/workflows/publish.yml`
 
 ## Reference behaviour
 **None.**
@@ -32,3 +34,4 @@ From the source:
 ## Known holes / open
 - Nothing keeps the podspec's `version` in step with `pubspec.yaml`; it had drifted to 3.2.4 and a stale homepage until 2026-10-24 (not intentional — maintainer, 2026-10-24).
 - Windows ASCII-only rule is enforced by nothing but review.
+- Whether pub.dev rejects a tag whose version differs from `pubspec.yaml` is not stated in the docs; the reusable workflow publishes the pubspec version (dart.dev, read 2026-12-10).
